@@ -1,0 +1,64 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Playfair.MainWindow"
+        Title="Playfair"
+        Width="820" Height="780"
+        MinWidth="640" MinHeight="500"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Styles>
+        <Style Selector="TextBox.mono">
+            <Setter Property="FontFamily" Value="Menlo, Consolas, Courier New" />
+        </Style>
+    </Window.Styles>
+
+    <ScrollViewer>
+        <StackPanel Margin="15" Spacing="5">
+
+            <TextBlock Text="Playfair" FontSize="22" FontWeight="Bold" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">
+                <TextBlock Text="Klíč:" VerticalAlignment="Center" />
+                <TextBox x:Name="textBoxKlic" Width="250" />
+                <TextBlock Text="Jazyk:" VerticalAlignment="Center" Margin="20,0,0,0" />
+                <RadioButton x:Name="radioCZ" GroupName="jazyk" Content="CZ (bez W)" IsChecked="True" />
+                <RadioButton x:Name="radioEN" GroupName="jazyk" Content="EN (bez J)" />
+            </StackPanel>
+
+            <Grid ColumnDefinitions="Auto,20,*" Margin="0,10,0,0">
+                <StackPanel Grid.Column="0" Spacing="5">
+                    <TextBlock Text="Šifrovací tabulka:" />
+                    <UniformGrid x:Name="gridTabulka" Rows="5" Columns="5" Width="200" Height="200"
+                                 HorizontalAlignment="Left" />
+                    <TextBlock x:Name="textBlockKlic" TextWrapping="Wrap" Width="200" />
+                </StackPanel>
+
+                <Grid Grid.Column="2" ColumnDefinitions="*,10,*">
+                    <StackPanel Grid.Column="0" Spacing="5">
+                        <TextBlock Text="Otevřený text:" />
+                        <TextBox x:Name="textBoxOtevrenyText" Height="150" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <Button x:Name="buttonSifruj" Content="Zašifrovat"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="5">
+                        <TextBlock Text="Zašifrovaný text:" />
+                        <TextBox x:Name="textBoxSifrovanyText" Classes="mono" Height="150" AcceptsReturn="True" TextWrapping="Wrap" />
+                        <Button x:Name="buttonDesifruj" Content="Dešifrovat"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+
+            <TextBlock x:Name="textBlockFiltrovanyNadpis" Text="Vyfiltrovaný text:" Margin="0,10,0,0" />
+            <TextBox x:Name="textBoxFiltrovany" Classes="mono" IsReadOnly="True" TextWrapping="Wrap" />
+
+            <TextBlock Text="Bigramy:" />
+            <TextBox x:Name="textBoxBigramy" Classes="mono" IsReadOnly="True" TextWrapping="Wrap" />
+
+            <TextBlock x:Name="textBlockVysledekNadpis" Text="Výsledek:" FontWeight="Bold" />
+            <TextBox x:Name="textBoxVysledek" Classes="mono" IsReadOnly="True" TextWrapping="Wrap" MinHeight="60" />
+
+            <TextBlock x:Name="textBlockStav" TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
+</Window>

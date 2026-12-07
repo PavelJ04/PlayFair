@@ -12,14 +12,11 @@ public static class Sifra
     const string Mezera = "XMEZERAX";
     static readonly string[] Cisla = { "XNULAX", "XJEDNAX", "XDVAX", "XTRIX", "XCTYRIX", "XPETX", "XSESTX", "XSEDMX", "XOSMX", "XDEVETX" };
 
-    // CZ: tabulka bez W (W -> V), EN: tabulka bez J (J -> I)
     static string Abeceda(Jazyk jazyk) => jazyk == Jazyk.CZ ? "ABCDEFGHIJKLMNOPQRSTUVXYZ" : "ABCDEFGHIKLMNOPQRSTUVWXYZ";
     static string Nahrad(string text, Jazyk jazyk) => jazyk == Jazyk.CZ ? text.Replace('W', 'V') : text.Replace('J', 'I');
 
-    // vypln je Q, ne X - X je ve znackach (XMEZERAX) a neslo by poznat, co je vypln
     static char Vypln(char pismeno) => pismeno == 'Q' ? 'X' : 'Q';
 
-    // FormD rozlozi c s hackem na c + hacek, hacek pak neprojde podminkou
     public static string FiltrujText(string text, Jazyk jazyk)
     {
         var sb = new StringBuilder();
@@ -33,17 +30,21 @@ public static class Sifra
         return Nahrad(sb.ToString().Trim(), jazyk);
     }
 
-    // tabulka 5x5 jako retezec 25 znaku: nejdriv klic (kazde pismeno jednou), pak zbytek abecedy
+    public static string UpravKlic(string klic, Jazyk jazyk)
+    {
+        string abeceda = Abeceda(jazyk), upraveny = "";
+        foreach (char z in FiltrujText(klic, jazyk))
+            if (abeceda.Contains(z) && !upraveny.Contains(z))
+                upraveny += z;
+        return upraveny;
+    }
+
     public static string VytvorTabulku(string klic, Jazyk jazyk)
     {
-        string abeceda = Abeceda(jazyk);
-        string tabulka = "";
-        foreach (char z in FiltrujText(klic, jazyk))
-            if (abeceda.Contains(z) && !tabulka.Contains(z))
-                tabulka += z;
+        string tabulka = UpravKlic(klic, jazyk);
         if (tabulka == "")
             throw new Exception("Zadejte klíč (alespoň jedno písmeno).");
-        foreach (char z in abeceda)
+        foreach (char z in Abeceda(jazyk))
             if (!tabulka.Contains(z))
                 tabulka += z;
         return tabulka;
@@ -99,17 +100,16 @@ public static class Sifra
         return bigramy;
     }
 
-    // smer = 1 pri sifrovani, -1 pri desifrovani (+5 kvuli zapornym cislum u %)
     static string Prevod(string tab, string bigram, int smer)
     {
         int i1 = tab.IndexOf(bigram[0]), i2 = tab.IndexOf(bigram[1]);
         int r1 = i1 / 5, s1 = i1 % 5, r2 = i2 / 5, s2 = i2 % 5;
 
-        if (r1 == r2) // stejny radek -> posun v radku
+        if (r1 == r2)
             return $"{tab[r1 * 5 + (s1 + smer + 5) % 5]}{tab[r2 * 5 + (s2 + smer + 5) % 5]}";
-        if (s1 == s2) // stejny sloupec -> posun ve sloupci
+        if (s1 == s2)
             return $"{tab[(r1 + smer + 5) % 5 * 5 + s1]}{tab[(r2 + smer + 5) % 5 * 5 + s2]}";
-        return $"{tab[r1 * 5 + s2]}{tab[r2 * 5 + s1]}"; // obdelnik -> prohodit sloupce
+        return $"{tab[r1 * 5 + s2]}{tab[r2 * 5 + s1]}";
     }
 
     public static string Sifruj(string text, string klic, Jazyk jazyk)
@@ -152,7 +152,6 @@ public static class Sifra
         for (int i = 0; i < b.Count; i++)
         {
             vysledek += b[i][0];
-            // vypln: Q (X) na druhem miste, kdyz dalsi dvojice zacina stejnym pismenem nebo je to konec
             bool jeVypln = b[i][1] == Vypln(b[i][0]) && (i == b.Count - 1 || b[i + 1][0] == b[i][0]);
             if (!jeVypln)
                 vysledek += b[i][1];

@@ -22,8 +22,13 @@ public partial class MainWindow : Window
             string text = textBoxOtevrenyText.Text ?? "", klic = textBoxKlic.Text ?? "";
             Jazyk jazyk = VybranyJazyk();
             textBoxVysledek.Text = Sifra.Sifruj(text, klic, jazyk);
-            textBoxBigramy.Text = string.Join(" ", Sifra.Bigramy(Sifra.PripravText(text, jazyk)));
             ZobrazTabulku(klic, jazyk);
+            textBoxFiltrovany.Text = Sifra.FiltrujText(text, jazyk);
+            textBoxBigramy.Text = string.Join(" ", Sifra.Bigramy(Sifra.PripravText(text, jazyk)));
+
+            textBlockFiltrovanyNadpis.Text = "Vyfiltrovaný text (bez diakritiky a speciálních znaků):";
+            textBlockBigramyNadpis.Text = "Bigramy (mezera = XMEZERAX, číslice = slovo, výplň Q/X):";
+            textBlockVysledekNadpis.Text = "Zašifrovaný text (po pěticích):";
             textBlockChyba.Text = "";
         }
         catch (Exception ex)
@@ -39,8 +44,13 @@ public partial class MainWindow : Window
             string text = textBoxSifrovanyText.Text ?? "", klic = textBoxKlic.Text ?? "";
             Jazyk jazyk = VybranyJazyk();
             textBoxVysledek.Text = Sifra.Desifruj(text, klic, jazyk);
-            textBoxBigramy.Text = string.Join(" ", Sifra.DesifrujBigramy(text, klic, jazyk));
             ZobrazTabulku(klic, jazyk);
+            textBoxFiltrovany.Text = string.Concat(text.Split()).ToUpper();
+            textBoxBigramy.Text = string.Join(" ", Sifra.DesifrujBigramy(text, klic, jazyk));
+
+            textBlockFiltrovanyNadpis.Text = "Zašifrovaný text bez mezer:";
+            textBlockBigramyNadpis.Text = "Dešifrované bigramy (ještě s výplní a značkami):";
+            textBlockVysledekNadpis.Text = "Dešifrovaný text:";
             textBlockChyba.Text = "";
         }
         catch (Exception ex)
@@ -56,5 +66,6 @@ public partial class MainWindow : Window
         for (int r = 0; r < 5; r++)
             radky[r] = string.Join(" ", tab.Substring(r * 5, 5).ToCharArray());
         textBoxTabulka.Text = string.Join("\n", radky);
+        textBlockKlic.Text = "Klíč po úpravě: " + Sifra.UpravKlic(klic, jazyk);
     }
 }
